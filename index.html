@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>信管班级树洞 | 匿名留言系统</title>
+    
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- 自定义样式 -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Toastify 通知插件 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    
+    <!-- Animate.css 动画库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+</head>
+<body class="d-flex flex-column min-vh-100">
+    <!-- 顶部导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="#">
+                <i class="fas fa-tree fa-xl me-2 text-warning"></i>
+                <div>
+                    <div>信管班级树洞</div>
+                    <small class="d-block fw-light opacity-75">心灵港湾 · 匿名畅谈</small>
+                </div>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <i class="fas fa-bars"></i>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item me-4">
+                        <a class="nav-link active fw-medium d-flex align-items-center" href="#">
+                            <i class="fas fa-home me-2 text-info fa-lg"></i>
+                            首页
+                        </a>
+                    </li>
+                    <li class="nav-item me-4">
+                        <a class="nav-link fw-medium d-flex align-items-center position-relative" href="#" id="notificationsBtn">
+                            <i class="fas fa-bell me-2 text-warning fa-lg"></i>
+                            通知
+                            <span id="notificationBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">
+                                0
+                            </span>
+                        </a>
+                    </li>
+                    <li class="nav-item me-4">
+                        <a class="nav-link fw-medium d-flex align-items-center" href="#" data-bs-toggle="modal" data-bs-target="#aboutModal">
+                            <i class="fas fa-info-circle me-2 text-success fa-lg"></i>
+                            关于
+                        </a>
+                    </li>
+                    
+                    <!-- 在线用户显示 -->
+                    <li class="nav-item">
+                        <div class="d-flex align-items-center bg-dark bg-opacity-25 rounded-pill px-3 py-2">
+                            <div class="online-indicator me-2 animate__animated animate__pulse animate__infinite"></div>
+                            <div>
+                                <div class="text-light fw-bold fs-5 text-center" id="onlineCount">0</div>
+                                <div class="text-light opacity-75 small">在线用户</div>
+                            </div>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区域 -->
+    <main class="container-fluid py-4 flex-grow-1">
+        <div class="row g-4">
+            <!-- 左侧：留言发布区 -->
+            <div class="col-lg-5">
+                <div class="card shadow-lg h-100 border-0 animate__animated animate__fadeInLeft">
+                    <div class="card-header bg-gradient-primary text-white py-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h3 class="mb-1 fw-bold">
+                                    <i class="fas fa-edit fa-lg me-3 text-warning"></i>
+                                    我要留言
+                                </h3>
+                                <p class="mb-0 opacity-75">在这里写下你的心声</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="fs-2 fw-bold text-warning" id="totalMessagesCount">0</div>
+                                <div class="small opacity-75">总留言数</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-body p-4">
+                        <!-- 身份选择 -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-user-circle fa-lg me-3 text-primary"></i>
+                                <h5 class="mb-0 fw-bold">发布身份</h5>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3">
+                                <div class="form-check form-check-inline flex-grow-1">
+                                    <input class="form-check-input" type="radio" name="authorType" id="anonymous" checked>
+                                    <label class="form-check-label d-flex align-items-center fw-medium" for="anonymous">
+                                        <i class="fas fa-user-secret fa-lg me-2 text-muted"></i>
+                                        匿名用户
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline flex-grow-1">
+                                    <input class="form-check-input" type="radio" name="authorType" id="nickname">
+                                    <label class="form-check-label d-flex align-items-center fw-medium" for="nickname">
+                                        <i class="fas fa-mask fa-lg me-2 text-info"></i>
+                                        使用昵称
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3" id="nicknameField" style="display: none;">
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light">
+                                        <i class="fas fa-signature text-primary"></i>
+                                    </span>
+                                    <input type="text" class="form-control" placeholder="请输入昵称（可选，最多12字）" maxlength="12">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 留言输入 -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-comment-dots fa-lg me-3 text-success"></i>
+                                <h5 class="mb-0 fw-bold">留言内容</h5>
+                            </div>
+                            <textarea 
+                                id="newMessageInput" 
+                                class="form-control form-control-lg" 
+                                rows="6" 
+                                placeholder="在这里写下你想说的话...（支持匿名，畅所欲言）" 
+                                maxlength="300"
+                                style="font-size: 1.1rem;"
+                            ></textarea>
+                            
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+                                <div class="text-muted d-flex align-items-center">
+                                    <i class="fas fa-info-circle me-2 text-info"></i>
+                                    <small>支持300字，请文明发言</small>
+                                </div>
+                                <div class="text-muted fw-bold" id="charCountDisplay">
+                                    <span id="charCount" class="fs-5">0</span>
+                                    <span class="opacity-75">/300</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 心情选择 -->
+                        <div class="mb-4">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-smile fa-lg me-3 text-warning"></i>
+                                <h5 class="mb-0 fw-bold">当前心情</h5>
+                            </div>
+                            <div class="d-flex flex-wrap gap-3" id="moodSelector">
+                                <button class="btn btn-lg btn-outline-primary mood-btn flex-grow-1 active" data-mood="happy">
+                                    <i class="fas fa-smile fa-xl me-2"></i>
+                                    开心
+                                </button>
+                                <button class="btn btn-lg btn-outline-secondary mood-btn flex-grow-1" data-mood="neutral">
+                                    <i class="fas fa-meh fa-xl me-2"></i>
+                                    平静
+                                </button>
+                                <button class="btn btn-lg btn-outline-info mood-btn flex-grow-1" data-mood="thinking">
+                                    <i class="fas fa-thinking fa-xl me-2"></i>
+                                    思考
+                                </button>
+                                <button class="btn btn-lg btn-outline-warning mood-btn flex-grow-1" data-mood="confused">
+                                    <i class="fas fa-question-circle fa-xl me-2"></i>
+                                    困惑
+                                </button>
+                                <button class="btn btn-lg btn-outline-danger mood-btn flex-grow-1" data-mood="sad">
+                                    <i class="fas fa-sad-tear fa-xl me-2"></i>
+                                    难过
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 发布按钮 -->
+                        <div class="d-grid gap-3 mt-5">
+                            <button id="sendMessageBtn" class="btn btn-primary btn-lg py-3 fw-bold fs-5">
+                                <i class="fas fa-paper-plane fa-xl me-3"></i>
+                                发布留言
+                            </button>
+                            
+                            <button id="clearFormBtn" class="btn btn-outline-secondary btn-lg py-2">
+                                <i class="fas fa-eraser fa-lg me-2"></i>
+                                清空内容
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-light py-3">
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <i class="fas fa-message fa-lg d-block mb-2 text-primary"></i>
+                                <div class="fw-bold text-primary fs-4" id="todayMessagesCount">0</div>
+                                <div class="text-muted small">今日新增</div>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-heart fa-lg d-block mb-2 text-danger"></i>
+                                <div class="fw-bold text-danger fs-4" id="totalLikesCount">0</div>
+                                <div class="text-muted small">总点赞数</div>
+                            </div>
+                            <div class="col-4">
+                                <i class="fas fa-clock fa-lg d-block mb-2 text-success"></i>
+                                <div class="fw-bold text-success fs-4" id="averageTime">--</div>
+                                <div class="text-muted small">平均在线</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间：留言查看区 -->
+            <div class="col-lg-4">
+                <div class="card shadow h-100 border-0 animate__animated animate__fadeInUp">
+                    <div class="card-header bg-gradient-info text-white py-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <div>
+                                <h3 class="mb-1 fw-bold">
+                                    <i class="fas fa-stream fa-lg me-3 text-warning"></i>
+                                    最新留言
+                                </h3>
+                                <p class="mb-0 opacity-75">实时查看最新动态</p>
+                            </div>
+                            <div class="dropdown">
+                                <button class="btn btn-sm btn-light dropdown-toggle d-flex align-items-center" type="button" data-bs-toggle="dropdown">
+                                    <i class="fas fa-filter me-2"></i>
+                                    筛选
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" href="#" data-filter="all">全部留言</a></li>
+                                    <li><a class="dropdown-item" href="#" data-filter="today">今日留言</a></li>
+                                    <li><a class="dropdown-item" href="#" data-filter="popular">热门留言</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <li><a class="dropdown-item" href="#" data-filter="mine">我的留言</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 留言列表容器 -->
+                    <div class="card-body p-0 position-relative" style="overflow-y: auto; max-height: 600px;">
+                        <div id="messagesContainer">
+                            <!-- 留言列表动态生成 -->
+                            <div class="text-center py-5" id="loadingMessages">
+                                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;" role="status">
+                                    <span class="visually-hidden">加载中...</span>
+                                </div>
+                                <p class="mt-4 text-muted fs-5">正在加载留言...</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 实时刷新指示器 -->
+                        <div id="refreshIndicator" class="position-absolute top-0 end-0 mt-3 me-3 d-none">
+                            <div class="spinner-border spinner-border-sm text-success" role="status">
+                                <span class="visually-hidden">刷新中...</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-light py-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="text-muted d-flex align-items-center">
+                                <i class="fas fa-sync-alt me-2 text-info"></i>
+                                <small>最后更新: <span id="lastUpdateTime" class="fw-bold">--:--:--</span></small>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary d-flex align-items-center" id="refreshMessagesBtn">
+                                    <i class="fas fa-redo me-2"></i>
+                                    刷新
+                                </button>
+                                <button class="btn btn-sm btn-outline-success d-flex align-items-center" id="autoRefreshToggle">
+                                    <i class="fas fa-play me-2"></i>
+                                    自动
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：信息展示区 -->
+            <div class="col-lg-3">
+                <div class="row g-4">
+                    <!-- 实时通知面板 -->
+                    <div class="col-12">
+                        <div class="card shadow border-0 animate__animated animate__fadeInRight">
+                            <div class="card-header bg-gradient-warning text-white py-3">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-bell fa-lg me-3 text-white"></i>
+                                        <h5 class="mb-0 fw-bold">实时通知</h5>
+                                    </div>
+                                    <button class="btn btn-sm btn-light" id="clearNotificationsBtn">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body p-0" style="max-height: 200px; overflow-y: auto;">
+                                <div class="list-group list-group-flush" id="notificationsList">
+                                    <div class="list-group-item">
+                                        <div class="d-flex">
+                                            <div class="flex-shrink-0">
+                                                <i class="fas fa-info-circle fa-lg text-primary"></i>
+                                            </div>
+                                            <div class="flex-grow-1 ms-3">
+                                                <div class="fw-medium">欢迎来到班级树洞！</div>
+                                                <div class="text-muted small">系统消息</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 热门留言面板 -->
+                    <div class="col-12">
+                        <div class="card shadow border-0 animate__animated animate__fadeInRight animate__delay-1s">
+                            <div class="card-header bg-gradient-success text-white py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-fire fa-lg me-3 text-white"></i>
+                                    <h5 class="mb-0 fw-bold">热门留言</h5>
+                                </div>
+                            </div>
+                            <div class="card-body p-0" style="max-height: 200px; overflow-y: auto;">
+                                <div class="list-group list-group-flush" id="popularMessagesList">
+                                    <!-- 热门留言动态生成 -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 用户活跃度面板 -->
+                    <div class="col-12">
+                        <div class="card shadow border-0 animate__animated animate__fadeInRight animate__delay-2s">
+                            <div class="card-header bg-gradient-purple text-white py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-chart-line fa-lg me-3 text-white"></i>
+                                    <h5 class="mb-0 fw-bold">活跃度统计</h5>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row text-center mb-3">
+                                    <div class="col-6 mb-3">
+                                        <div class="fs-4 fw-bold text-primary" id="activeToday">0</div>
+                                        <div class="text-muted small">今日活跃</div>
+                                    </div>
+                                    <div class="col-6 mb-3">
+                                        <div class="fs-4 fw-bold text-success" id="messagesToday">0</div>
+                                        <div class="text-muted small">今日留言</div>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="d-flex justify-content-between mb-1">
+                                        <span class="small">活跃度</span>
+                                        <span class="small fw-bold" id="activityPercent">0%</span>
+                                    </div>
+                                    <div class="progress" style="height: 10px;">
+                                        <div class="progress-bar bg-success" role="progressbar" id="activityBar" 
+                                             style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center">
+                                    <small class="text-muted">实时更新，反映班级活跃程度</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 快速操作面板 -->
+                    <div class="col-12">
+                        <div class="card shadow border-0 animate__animated animate__fadeInRight animate__delay-3s">
+                            <div class="card-header bg-gradient-dark text-white py-3">
+                                <div class="d-flex align-items-center">
+                                    <i class="fas fa-bolt fa-lg me-3 text-warning"></i>
+                                    <h5 class="mb-0 fw-bold">快捷操作</h5>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-2">
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-primary w-100 d-flex flex-column align-items-center py-3" id="viewAllBtn">
+                                            <i class="fas fa-list fa-2x mb-2"></i>
+                                            <span>查看全部</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-6">
+                                        <button class="btn btn-outline-success w-100 d-flex flex-column align-items-center py-3" id="postNewBtn">
+                                            <i class="fas fa-plus fa-2x mb-2"></i>
+                                            <span>快速发布</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 关于模态框 -->
+    <div class="modal fade" id="aboutModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-info-circle fa-lg me-3"></i>
+                        关于班级树洞
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title text-primary mb-4">
+                                        <i class="fas fa-tree me-3"></i>
+                                        系统介绍
+                                    </h4>
+                                    <p class="card-text">
+                                        这是一个专为信管专业班级设计的匿名留言系统，旨在为同学们提供一个安全、自由的交流平台。
+                                    </p>
+                                    <div class="mt-4">
+                                        <h6 class="fw-bold mb-3">
+                                            <i class="fas fa-shield-alt me-2 text-success"></i>
+                                            隐私保护
+                                        </h6>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2">
+                                                <i class="fas fa-check-circle text-success me-2"></i>
+                                                支持完全匿名发布
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-check-circle text-success me-2"></i>
+                                                不记录个人敏感信息
+                                            </li>
+                                            <li>
+                                                <i class="fas fa-check-circle text-success me-2"></i>
+                                                内容加密存储
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card border-0 bg-light h-100">
+                                <div class="card-body">
+                                    <h4 class="card-title text-primary mb-4">
+                                        <i class="fas fa-bullhorn me-3"></i>
+                                        使用规则
+                                    </h4>
+                                    <div class="alert alert-warning">
+                                        <i class="fas fa-exclamation-triangle me-2"></i>
+                                        请文明用语，共同维护良好的交流环境
+                                    </div>
+                                    <div class="mt-3">
+                                        <h6 class="fw-bold mb-3">
+                                            <i class="fas fa-gavel me-2 text-danger"></i>
+                                            禁止行为
+                                        </h6>
+                                        <ul class="list-unstyled">
+                                            <li class="mb-2">
+                                                <i class="fas fa-times-circle text-danger me-2"></i>
+                                                发布违法信息
+                                            </li>
+                                            <li class="mb-2">
+                                                <i class="fas fa-times-circle text-danger me-2"></i>
+                                                恶意攻击他人
+                                            </li>
+                                            <li>
+                                                <i class="fas fa-times-circle text-danger me-2"></i>
+                                                散布虚假信息
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-4 text-center">
+                        <div class="alert alert-info">
+                            <i class="fas fa-lightbulb me-2"></i>
+                            系统采用响应式设计，完美适配电脑、平板和手机设备
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">
+                        <i class="fas fa-check me-2"></i>
+                        我明白了
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部信息栏 -->
+    <footer class="mt-auto py-4 bg-dark text-white">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-tree fa-2x text-warning me-3"></i>
+                        <div>
+                            <h5 class="mb-1">信管班级树洞</h5>
+                            <p class="small text-light opacity-75 mb-0">
+                                &copy; 2023 信息管理系《Web开发技术》课程实践项目
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <div class="d-flex flex-wrap justify-content-center justify-content-md-end gap-3">
+                        <div class="text-center">
+                            <div class="fw-bold fs-5" id="footerOnlineCount">0</div>
+                            <div class="small opacity-75">在线人数</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="fw-bold fs-5 text-success" id="footerMessagesCount">0</div>
+                            <div class="small opacity-75">留言总数</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="fw-bold fs-5 text-info" id="footerTodayCount">0</div>
+                            <div class="small opacity-75">今日新增</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 脚本引入 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

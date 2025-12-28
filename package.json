@@ -1,0 +1,33 @@
+{
+  "name": "treehole-complete",
+  "version": "3.0.0",
+  "description": "信管班级树洞留言系统 - 完整版",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "init-db": "node init_db.js",
+    "clean": "rm -f my_database.db && echo '数据库已清理'",
+    "setup": "npm install && node init_db.js && echo '系统安装完成！运行 npm start 启动'",
+    "restart": "npm run clean && npm run init-db && npm start"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "ws": "^8.14.2",
+    "cors": "^2.8.5",
+    "sqlite3": "^5.1.6"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "treehole",
+    "message-board",
+    "real-time",
+    "websocket",
+    "classroom",
+    "anonymous"
+  ],
+  "author": "信管专业",
+  "license": "MIT"
+}
